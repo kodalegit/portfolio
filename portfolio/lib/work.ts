@@ -161,7 +161,8 @@ export interface PlacedSpan extends Omit<WorkSpan, "events"> {
 
 export interface TraceLayout {
   spans: PlacedSpan[];
-  ticks: { label: string; at: number }[];
+  /** Year ticks up to today; `near` marks one close enough to "now" that its label must sit left of its line. */
+  ticks: { label: string; at: number; near?: boolean }[];
   now: number;
 }
 
@@ -191,9 +192,15 @@ export function layoutTrace(today: Date): TraceLayout {
     };
   });
 
+  // Years that haven't started yet are left off: the axis runs a little past
+  // today, and in December a next-year tick would sit on top of "now".
+  const now = pct(nowFrac);
   const ticks: TraceLayout["ticks"] = [];
-  for (let y = Math.ceil(axisStart / 12); y * 12 < axisEnd; y++) {
-    if (y * 12 > axisStart) ticks.push({ label: String(y), at: pct(y * 12) });
+  for (let y = Math.ceil(axisStart / 12); y * 12 <= nowFrac; y++) {
+    if (y * 12 > axisStart) {
+      const at = pct(y * 12);
+      ticks.push({ label: String(y), at, near: now - at < 14 || undefined });
+    }
   }
-  return { spans: placed, ticks, now: pct(nowFrac) };
+  return { spans: placed, ticks, now };
 }

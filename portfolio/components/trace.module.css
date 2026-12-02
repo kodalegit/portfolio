@@ -32,8 +32,16 @@
   white-space: nowrap;
 }
 
+/* "now" sits just right of its line, in the margin the axis leaves past today,
+   so it never sits on a year label. */
 .nowTick {
   color: var(--ink);
+  transform: translate(0.35rem, -50%);
+}
+
+/* A year tick close to today moves to the left of its line, clear of "now". */
+.tickNear {
+  transform: translate(calc(-100% - 0.35rem), -50%);
 }
 
 .body {

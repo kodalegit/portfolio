@@ -50,7 +50,7 @@ export function Trace({ layout, articles, initial = "crafted" }: Props) {
           {ticks.map((t) => (
             <span
               key={t.label}
-              className={styles.tick}
+              className={`${styles.tick} ${t.near ? styles.tickNear : ""}`}
               style={{ left: `${t.at}%` }}
             >
               {t.label}
